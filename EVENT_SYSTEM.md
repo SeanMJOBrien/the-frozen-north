@@ -53,6 +53,9 @@ Then it logs a summary and **shuts the server down** (`:275`,
 `NWNX_Administration_ShutdownServer`). The resulting SQLite files ship with the
 server.
 
+Full detail on all six stages — what each database contains, how to run a
+reseed, and what must never be deleted — is in **`SEED_SYSTEM.md`**.
+
 ### 1b. Normal boot
 
 - Refuses to start if the spawns DB is incomplete (`:333-340`) — random
