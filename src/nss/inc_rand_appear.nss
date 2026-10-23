@@ -140,7 +140,7 @@ int RandomiseCreatureGender(object oCreature=OBJECT_SELF)
     }
 }
 
-void RandomiseCreatureHead(object oCreature=OBJECT_SELF)
+int RandomiseCreatureHead(object oCreature=OBJECT_SELF)
 {
     int nRacialType = GetRacialType(oCreature);
     int nGender = GetGender(oCreature);
@@ -221,6 +221,7 @@ void RandomiseCreatureHead(object oCreature=OBJECT_SELF)
     {
         SetCreatureBodyPart(CREATURE_PART_HEAD, nHead, oCreature);
     }
+    return nHead;
 }
 
 void RandomiseCreatureSoundset_Average(object oCreature=OBJECT_SELF)
@@ -895,7 +896,22 @@ void RandomisePortrait(object oCreature=OBJECT_SELF)
 void RandomiseGenderAndAppearance(object oCreature=OBJECT_SELF)
 {
     RandomiseCreatureGender(oCreature);
-    RandomiseCreatureHead(oCreature);
+
+    // SetGender doesn't rebuild the model, so a race change made just before
+    // this (SetRacialTypeAndAppearance) leaves it built for the old gender;
+    // re-apply the dynamic appearance so the head is set on the final gender.
+    int nAppearance = GetAppearanceType(oCreature);
+    if (nAppearance <= RACIAL_TYPE_HUMAN)
+    {
+        SetCreatureAppearanceType(oCreature, nAppearance);
+    }
+
+    int nHead = RandomiseCreatureHead(oCreature);
+    // Set again shortly after in case the rebuild above lands late and resets it
+    if (nHead != -1)
+    {
+        DelayCommand(0.5, SetCreatureBodyPart(CREATURE_PART_HEAD, nHead, oCreature));
+    }
     RandomiseSkinColour(oCreature);
     RandomiseHairColour(oCreature);
     RandomisePortrait(oCreature);
