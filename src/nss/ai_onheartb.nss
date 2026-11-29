@@ -123,7 +123,11 @@ void main()
                 }
             }
 
-            if (GetLocalInt(OBJECT_SELF, "range") == 1)
+            // In combat, bow_engage_distance creatures keep the weapon inc_ai_bow chose
+            if (nCombat && GetBowAIEnabled())
+            {
+            }
+            else if (GetLocalInt(OBJECT_SELF, "range") == 1)
             {
                 EquipRange();
             }

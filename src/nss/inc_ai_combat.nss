@@ -4,6 +4,7 @@
 #include "inc_ai_combat3"
 //#include "gs_inc_flag"
 #include "nwnx_creature"
+#include "inc_ai_bow"
 
 //void main() {}
 
@@ -1979,6 +1980,14 @@ int gsCBTalentSpellAttack(object oTarget)
 //----------------------------------------------------------------
 void gsCBTalentAttack(object oTarget)
 {
+    // Creatures with a bow_engage_distance (militia) choose bow or melee by distance.
+    if (GetBowAIEnabled())
+    {
+        int bBow = BowChooseWeaponForTarget(oTarget);
+        ActionDoCommand(_gsCBTalentAttack(oTarget, bBow));
+        return;
+    }
+
 // 5.0 to 3.0 - pok
    int nDistance = GetDistanceToObject(oTarget) > 3.0;
 
