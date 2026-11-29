@@ -183,6 +183,7 @@ v0.1:
 #include "j_inc_constants"
 // Sets effects. This doesn't have to be seperate, but I like it seperate.
 #include "j_inc_seteffects"
+#include "inc_ai_bow"
 #include "x2_inc_itemprop"
 
 /******************************************************************************/
@@ -1388,6 +1389,13 @@ int AI_EquipAndAttack()
                 iRangedAttack = FALSE;
             }
         }
+    }
+
+    // The weapon checks below are disabled, so a follower never changed weapons.
+    // Creatures with a bow_engage_distance (militia) choose bow or melee by distance.
+    if(GetBowAIEnabled())
+    {
+        iRangedAttack = BowChooseWeaponForTarget(GlobalMeleeTarget);
     }
 
     int iRanged = iRangedAttack;
