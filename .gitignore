@@ -33,3 +33,5 @@ nwsync/*
 *.ini
 servervault/*
 override/*
+# Turn-key server bundles
+dist/
