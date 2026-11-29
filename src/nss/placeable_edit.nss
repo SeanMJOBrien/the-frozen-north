@@ -34,6 +34,19 @@ int PopUpPlaceableGUIPanel(object oPC, object oTarget)
     jCol = JsonArrayInsert (jCol, NuiRow (jRow));
     jRow = CreateSlider (JsonArray (), "rot_slider", 338.0, 25.0);
     jCol = JsonArrayInsert (jCol, NuiRow (jRow));
+    // Rows 5-7 (Fine X/Y/Z position sliders, -2.00..+2.00 units)
+    jRow = CreateLabelText (JsonArray (), "X (west/east)", "x_label", 338.0, 20.0, -1.0, NUI_HALIGN_CENTER, NUI_VALIGN_MIDDLE);
+    jCol = JsonArrayInsert (jCol, NuiRow (jRow));
+    jRow = CreateSlider (JsonArray (), "x_slider", 338.0, 25.0);
+    jCol = JsonArrayInsert (jCol, NuiRow (jRow));
+    jRow = CreateLabelText (JsonArray (), "Y (south/north)", "y_label", 338.0, 20.0, -1.0, NUI_HALIGN_CENTER, NUI_VALIGN_MIDDLE);
+    jCol = JsonArrayInsert (jCol, NuiRow (jRow));
+    jRow = CreateSlider (JsonArray (), "y_slider", 338.0, 25.0);
+    jCol = JsonArrayInsert (jCol, NuiRow (jRow));
+    jRow = CreateLabelText (JsonArray (), "Z (down/up)", "z_label", 338.0, 20.0, -1.0, NUI_HALIGN_CENTER, NUI_VALIGN_MIDDLE);
+    jCol = JsonArrayInsert (jCol, NuiRow (jRow));
+    jRow = CreateSlider (JsonArray (), "z_slider", 338.0, 25.0);
+    jCol = JsonArrayInsert (jCol, NuiRow (jRow));
 
     jRow = JsonArrayInsert (JsonArray (), NuiSpacer());
     jCol = JsonArrayInsert (jCol, NuiRow (jRow));
@@ -54,11 +67,11 @@ int PopUpPlaceableGUIPanel(object oPC, object oTarget)
     jCol = JsonArrayInsert (jCol, NuiRow (jRow));
     // Set the layout of the window.
     json jLayout = NuiCol (jCol);
-    float fY = GetGUIHeightMiddle (oPC, 270.0);
+    float fY = GetGUIHeightMiddle (oPC, 480.0);
     string sName = GetName(oTarget);// StripColorCodes (GetName (oTarget));
     // Events for this window go straight to placeable_nui instead of on_nuievent.
     int nToken = SetWindow (oPC, jLayout, "moveplaceablewin", "Edit "+sName,
-                            0.0, fY, 362.0, 270.0, FALSE, FALSE, TRUE, FALSE, TRUE, "placeable_nui");
+                            0.0, fY, 362.0, 480.0, FALSE, FALSE, TRUE, FALSE, TRUE, "placeable_nui");
     // Enable the buttons.
     SetLocalLocation (oTarget, "0_Reset_Location", GetLocation (oTarget));
     json jButtons = JsonParse("[\"btn_rotate_right\",\"btn_north\",\"btn_rotate_left\",\"btn_west\",\"btn_reset\",\"btn_east\",\"btn_up\",\"btn_south\",\"btn_down\",\"btn_destroy\",\"btn_save\",\"btn_edit\"]");
@@ -70,13 +83,27 @@ int PopUpPlaceableGUIPanel(object oPC, object oTarget)
 
     // Fine rotation slider: offset in degrees from the current facing, 0 at start.
     NuiSetBind (oPC, nToken, "btn_edit_label", JsonString (GetLocalInt (GetArea (oPC), "edit") ? "Edit On" : "Edit Off"));
-    SetLocalFloat (oPC, "placeable_base_facing", GetFacing (oTarget));
+    SetLocalLocation (oPC, "placeable_base_location", GetLocation (oTarget));
     NuiSetBind (oPC, nToken, "rot_slider_min", JsonInt (-90));
     NuiSetBind (oPC, nToken, "rot_slider_max", JsonInt (90));
     NuiSetBind (oPC, nToken, "rot_slider_stepsize", JsonInt (1));
     NuiSetBind (oPC, nToken, "rot_slider_value", JsonInt (0));
     NuiSetBind (oPC, nToken, "rot_slider_event", JsonBool (TRUE));
     NuiSetBindWatch (oPC, nToken, "rot_slider_value", TRUE);
+
+    // Fine position sliders, in hundredths of a unit from the current position.
+    string sAxis;
+    int j;
+    for (j = 0; j < 3; j++)
+    {
+        sAxis = j == 0 ? "x_slider" : (j == 1 ? "y_slider" : "z_slider");
+        NuiSetBind (oPC, nToken, sAxis + "_min", JsonInt (-200));
+        NuiSetBind (oPC, nToken, sAxis + "_max", JsonInt (200));
+        NuiSetBind (oPC, nToken, sAxis + "_stepsize", JsonInt (5));
+        NuiSetBind (oPC, nToken, sAxis + "_value", JsonInt (0));
+        NuiSetBind (oPC, nToken, sAxis + "_event", JsonBool (TRUE));
+        NuiSetBindWatch (oPC, nToken, sAxis + "_value", TRUE);
+    }
 
     return nToken;
 }

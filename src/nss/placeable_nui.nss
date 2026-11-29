@@ -17,15 +17,20 @@ const int YELLOW = 0xFFFF00;
 // Window id and event script, shared with placeable_edit.
 const string WINDOW_ID = "moveplaceablewin";
 
-// Fine rotation slider: -SLIDER_RANGE..+SLIDER_RANGE degrees (180 total) around the
-// facing the placeable had when the window opened or was last saved/reset/rotated.
+// Fine sliders. Rotation is -90..+90 degrees; X/Y/Z are -POS_SLIDER_RANGE..+POS_SLIDER_RANGE
+// hundredths of a unit. Both are offsets from the location the placeable had when the window
+// opened or was last saved/reset/moved by a button.
 const string SLIDER_BIND = "rot_slider_value";
-const string BASE_FACING_VAR = "placeable_base_facing";
+const string X_SLIDER_BIND = "x_slider_value";
+const string Y_SLIDER_BIND = "y_slider_value";
+const string Z_SLIDER_BIND = "z_slider_value";
+const string BASE_LOCATION_VAR = "placeable_base_location";
 const float SLIDER_APPLY_DELAY = 0.3;
+const float POS_SLIDER_UNIT = 0.01;
 
 // Edit mode is the house Settings toggle (area "edit" flag). While off, the
 // move/rotate/reset controls and slider are disabled.
-const string EDIT_CONTROLS = "[\"btn_rotate_right\",\"btn_north\",\"btn_rotate_left\",\"btn_west\",\"btn_reset\",\"btn_east\",\"btn_up\",\"btn_south\",\"btn_down\",\"rot_slider\"]";
+const string EDIT_CONTROLS = "[\"btn_rotate_right\",\"btn_north\",\"btn_rotate_left\",\"btn_west\",\"btn_reset\",\"btn_east\",\"btn_up\",\"btn_south\",\"btn_down\",\"rot_slider\",\"x_slider\",\"y_slider\",\"z_slider\"]";
 
 object MovePlaceableByCopying(object oTarget, object oPC, vector vPosition, float fFacing)
 {
@@ -60,11 +65,14 @@ float GetRotatedFacing(string sElem, float fFacing)
     return fFacing;
 }
 
-// Make the slider the zero point for the placeable's current facing.
-void SetBaseFacing(object oPC, int nToken, float fFacing)
+// Make the placeable's current location the zero point for all sliders.
+void SetBaseLocation(object oPC, int nToken, object oPlaceable)
 {
-    SetLocalFloat(oPC, BASE_FACING_VAR, fFacing);
+    SetLocalLocation(oPC, BASE_LOCATION_VAR, GetLocation(oPlaceable));
     NuiSetBind(oPC, nToken, SLIDER_BIND, JsonInt(0));
+    NuiSetBind(oPC, nToken, X_SLIDER_BIND, JsonInt(0));
+    NuiSetBind(oPC, nToken, Y_SLIDER_BIND, JsonInt(0));
+    NuiSetBind(oPC, nToken, Z_SLIDER_BIND, JsonInt(0));
 }
 
 // Enables or disables the editing controls and updates the toggle button text.
@@ -82,8 +90,8 @@ void SetEditMode(object oPC, int nToken, int bOn)
     NuiSetBind(oPC, nToken, "btn_edit_label", JsonString(bOn ? "Edit On" : "Edit Off"));
 }
 
-// Applies the slider's current value. Runs delayed so dragging collapses into one update.
-void ApplySliderRotation(object oPC, int nToken)
+// Applies the sliders' current values. Runs delayed so dragging collapses into one update.
+void ApplySliders(object oPC, int nToken)
 {
     DeleteLocalInt(oPC, "placeable_slider_pending");
     if (NuiGetWindowId(oPC, nToken) != WINDOW_ID) return;
@@ -91,11 +99,23 @@ void ApplySliderRotation(object oPC, int nToken)
     object oTarget = GetLocalObject(oPC, "0_Placeable_Target");
     if (!GetIsObjectValid(oTarget) || !GetLocalInt(GetArea(oPC), "edit")) return;
 
-    int nValue = JsonGetInt(NuiGetBind(oPC, nToken, SLIDER_BIND));
-    float fFacing = GetNormalizedDirection(GetLocalFloat(oPC, BASE_FACING_VAR) + IntToFloat(nValue));
-    if (fabs(fFacing - GetFacing(oTarget)) < 0.5) return;
+    location lBase = GetLocalLocation(oPC, BASE_LOCATION_VAR);
+    vector vPosition = GetPositionFromLocation(lBase);
+    vPosition.x += JsonGetInt(NuiGetBind(oPC, nToken, X_SLIDER_BIND)) * POS_SLIDER_UNIT;
+    vPosition.y += JsonGetInt(NuiGetBind(oPC, nToken, Y_SLIDER_BIND)) * POS_SLIDER_UNIT;
+    vPosition.z += JsonGetInt(NuiGetBind(oPC, nToken, Z_SLIDER_BIND)) * POS_SLIDER_UNIT;
+    float fFacing = GetNormalizedDirection(GetFacingFromLocation(lBase) + IntToFloat(JsonGetInt(NuiGetBind(oPC, nToken, SLIDER_BIND))));
 
-    MovePlaceableByCopying(oTarget, oPC, GetPosition(oTarget), fFacing);
+    vector vCurrent = GetPosition(oTarget);
+    if (fabs(fFacing - GetFacing(oTarget)) < 0.5 && fabs(vPosition.x - vCurrent.x) < 0.005 &&
+        fabs(vPosition.y - vCurrent.y) < 0.005 && fabs(vPosition.z - vCurrent.z) < 0.005) return;
+
+    MovePlaceableByCopying(oTarget, oPC, vPosition, fFacing);
+}
+
+int IsSliderBind(string sElem)
+{
+    return sElem == SLIDER_BIND || sElem == X_SLIDER_BIND || sElem == Y_SLIDER_BIND || sElem == Z_SLIDER_BIND;
 }
 
 int IsMoveButton(string sElem)
@@ -115,12 +135,12 @@ void main ()
     if (NuiGetWindowId(oPC, nToken) != WINDOW_ID) return;
     if (!IsInOwnHome(oPC)) return;
 
-    if (sEvent == "watch" && sElem == SLIDER_BIND)
+    if (sEvent == "watch" && IsSliderBind(sElem))
     {
         if (!GetLocalInt(oPC, "placeable_slider_pending"))
         {
             SetLocalInt(oPC, "placeable_slider_pending", 1);
-            DelayCommand(SLIDER_APPLY_DELAY, ApplySliderRotation(oPC, nToken));
+            DelayCommand(SLIDER_APPLY_DELAY, ApplySliders(oPC, nToken));
         }
         return;
     }
@@ -148,14 +168,13 @@ void main ()
     {
         vector vPosition = GetMovedPosition(sElem, GetPosition(oTarget));
         float fFacing = GetRotatedFacing(sElem, GetFacing(oTarget));
-        MovePlaceableByCopying(oTarget, oPC, vPosition, fFacing);
-        if (sElem == "btn_rotate_left" || sElem == "btn_rotate_right") SetBaseFacing(oPC, nToken, fFacing);
+        SetBaseLocation(oPC, nToken, MovePlaceableByCopying(oTarget, oPC, vPosition, fFacing));
     }
     else if (sElem == "btn_reset")
     {
         location lReset = GetLocalLocation(oTarget, "0_Reset_Location");
         object oCopy = MovePlaceableByCopying(oTarget, oPC, GetPositionFromLocation(lReset), GetFacingFromLocation(lReset));
-        SetBaseFacing(oPC, nToken, GetFacingFromLocation(lReset));
+        SetBaseLocation(oPC, nToken, oCopy);
 
         // reset highlight color
         SetObjectHiliteColor(oCopy, -1);
@@ -170,7 +189,7 @@ void main ()
         SetObjectHiliteColor(oTarget, -1);
 
         UpdatePlaceable(oTarget, oPC, GetPosition(oTarget), GetFacing(oTarget), GetLocalString(oTarget, "uuid"));
-        SetBaseFacing(oPC, nToken, GetFacing(oTarget));
+        SetBaseLocation(oPC, nToken, oTarget);
 
         FloatingTextStringOnCreature("Placeable location saved.", oPC, FALSE);
     }
