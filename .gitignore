@@ -34,3 +34,5 @@ nwsync/*
 servervault/*
 override/*
 .DS_Store
+# Turn-key server bundles
+dist/

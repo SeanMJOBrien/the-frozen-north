@@ -111809,7 +111809,7 @@
         },
         "OnHeartbeat": {
           "type": "resref",
-          "value": ""
+          "value": "hb_far_visible"
         },
         "OnInvDisturbed": {
           "type": "resref",
@@ -170756,7 +170756,7 @@
         },
         "OnHeartbeat": {
           "type": "resref",
-          "value": "lerp_ship"
+          "value": "hb_far_visible"
         },
         "OnInvDisturbed": {
           "type": "resref",
@@ -170885,6 +170885,21 @@
               "Value": {
                 "type": "int",
                 "value": 100
+              }
+            },
+            {
+              "__struct_id": 0,
+              "Name": {
+                "type": "cexostring",
+                "value": "far_visible_heartbeat"
+              },
+              "Type": {
+                "type": "dword",
+                "value": 3
+              },
+              "Value": {
+                "type": "cexostring",
+                "value": "lerp_ship"
               }
             }
           ]

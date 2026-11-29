@@ -1,0 +1,21 @@
+# Prebuilt - do not edit. Settings come from .env and config/server.env (written by start script).
+services:
+  tfn-server:
+    image: nwnxee/unified:2f732e7
+    platform: ${TFN_PLATFORM:-linux/amd64}
+    restart: unless-stopped
+    tty: true
+    stdin_open: true
+    env_file:
+      - ./config/common.env
+      - ./config/server.env
+    environment:
+      NWN_PORT: ${TFN_PORT:-5134}
+      NWNX_SERVERLOGREDIRECTOR_LOG_LEVEL: "6"
+      NWNX_PROFILER_SKIP: "y"
+      NWNX_METRICS_INFLUXDB_SKIP: "y"
+    ports:
+      - "${TFN_PORT:-5134}:${TFN_PORT:-5134}/udp"
+    volumes:
+      - ./logs:/nwn/run/logs.0
+      - ./:/nwn/home
