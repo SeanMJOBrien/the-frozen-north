@@ -2,6 +2,11 @@
 #include "inc_ai_event"
 #include "inc_ai"
 
+// Reinforcement: allies further than this from a caller run to it (matches gsCBReinforce)
+const float REINFORCE_MOVE_MIN_DISTANCE = 10.0;
+// ... and stop this far from the caller
+const float REINFORCE_MOVE_STOP_DISTANCE = 5.0;
+
 void main()
 {
     if (GetIsDead(OBJECT_SELF))
@@ -102,7 +107,23 @@ void main()
 
     case 10003: //GS_AI_REQUEST_REINFORCEMENT
         if (bCanRespond && ! GetIsEnemy(oSpeaker) &&
-            gsCBGetIsPerceived(oSpeaker)) gsCBSetReinforcementRequestedBy(oSpeaker);
+            gsCBGetIsPerceived(oSpeaker))
+        {
+            gsCBSetReinforcementRequestedBy(oSpeaker);
+
+            // The request is acted on in the listener's own combat round, so an ally that
+            // is not fighting yet never answered it. Run to the caller instead; perception
+            // starts the fight once the enemy is in sight.
+            if (! gsCBGetIsInCombat() && ! gsCBGetHasAttackTarget() &&
+                ! GetLevelByClass(CLASS_TYPE_COMMONER) &&
+                GetLocalInt(OBJECT_SELF, "no_wander") == 0 &&
+                GetLocalInt(OBJECT_SELF, "herbivore") == 0 &&
+                GetDistanceToObject(oSpeaker) > REINFORCE_MOVE_MIN_DISTANCE &&
+                GetCurrentAction() != ACTION_MOVETOPOINT)
+            {
+                ActionMoveToObject(oSpeaker, TRUE, REINFORCE_MOVE_STOP_DISTANCE);
+            }
+        }
         break;
     case 10100: // GS_AI_INNOCENT_ATTACKED
     // commoners always run away

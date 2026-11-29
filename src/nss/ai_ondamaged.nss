@@ -31,12 +31,8 @@ void main()
 
     SignalEvent(OBJECT_SELF, EventUserDefined(GS_EV_ON_DAMAGED));
 
-// just an issue for attackers (we dont need to worry abou spellcasters), don't do anything below so we keep the same attack target
-    if (gsCBGetHasAttackTarget())
-    {
-        return;
-    }
-
+// Record the damage first (it feeds the highest damager), then decide below whether to
+// switch target. An early return here used to skip both while the creature had a target.
  //   gsFXBleed();
     gsC2SetDamage();
 

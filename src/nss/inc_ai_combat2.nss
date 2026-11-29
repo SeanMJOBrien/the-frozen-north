@@ -31,7 +31,6 @@ const string GS_C2_BREACHABLE_SPELL           = "GS_C2_3";
 const string GS_C2_EFFECT_BALANCE             = "GS_C2_4";
 const string GS_C2_EFFECT_REQUIRED_AID        = "GS_C2_5";
 const string GS_C2_EFFECT_COUNTER_MEASURE     = "GS_C2_6";
-const string GS_C2_EFFECT_LIST                = "GS_C2_7";
 const string GS_C2_HIGHEST_DAMAGER            = "GS_C2_8";
 const string GS_C2_HIGHEST_DAMAGE             = "GS_C2_9";
 const string GS_C2_HIGHEST_DAMAGE_TYPE        = "GS_C2_10";
@@ -50,7 +49,6 @@ struct gsC2Effect
     int nBalance;
     int nRequiredAid;
     int nCounterMeasure;
-    string sList;
 };
 
 //analyze oCreature
@@ -122,10 +120,6 @@ void gsC2Analyze(object oCreature = OBJECT_SELF)
         oCreature,
         GS_C2_EFFECT_COUNTER_MEASURE,
         stEffect.nCounterMeasure);
-    SetLocalString(
-        oCreature,
-        GS_C2_EFFECT_LIST,
-        stEffect.sList);
 
     SetLocalInt(oCreature, GS_C2_ANALYZE, TRUE);
     AssignCommand(oCreature, DelayCommand(6.0, DeleteLocalInt(oCreature, GS_C2_ANALYZE)));
@@ -151,9 +145,16 @@ int gsC2GetCounterMeasure(object oCreature = OBJECT_SELF)
 //----------------------------------------------------------------
 int gsC2GetHasEffect(int nEffect, object oCreature = OBJECT_SELF)
 {
-    gsC2Analyze(oCreature);
-    string sList = GetLocalString(oCreature, GS_C2_EFFECT_LIST);
-    return GetSubString(sList, nEffect, 1) == "1";
+    // Scans the live effects every call. It used to read a list cached by gsC2Analyze
+    // for 6 seconds, which skipped extraordinary effects and had room for effect types
+    // 0-99 only (NWN:EE goes to 102), so sleep/petrify checks could be stale or wrong.
+    effect eEffect = GetFirstEffect(oCreature);
+    while (GetIsEffectValid(eEffect))
+    {
+        if (GetEffectType(eEffect) == nEffect) return TRUE;
+        eEffect = GetNextEffect(oCreature);
+    }
+    return FALSE;
 }
 //----------------------------------------------------------------
 int gsC2GetEffectBalance(object oCreature = OBJECT_SELF)
@@ -180,8 +181,6 @@ object gsC2GetLastDamager(object oCreature = OBJECT_SELF)
 struct gsC2Effect gsC2GetEffect(object oCreature = OBJECT_SELF)
 {
     struct gsC2Effect stEffect;
-    stEffect.sList    = "00000000000000000000000000000000000000000000000000" +
-                        "00000000000000000000000000000000000000000000000000";
     effect eEffect    = GetFirstEffect(oCreature);
     int nType         = 0;
 
@@ -190,9 +189,6 @@ struct gsC2Effect gsC2GetEffect(object oCreature = OBJECT_SELF)
         if (GetEffectSubType(eEffect) != SUBTYPE_EXTRAORDINARY)
         {
             nType          = GetEffectType(eEffect);
-            stEffect.sList = GetStringLeft(stEffect.sList, nType) +
-                             "1" +
-                             GetStringRight(stEffect.sList, 99 - nType);
 
             switch (nType)
             {
