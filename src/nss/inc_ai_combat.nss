@@ -759,9 +759,9 @@ object gsCBGetCreatureAtLocation(location lLocation,
         nReputation = GetReputation(OBJECT_SELF, oObject);
 
         if (! GetIsDead(oObject) &&
-            (nFriendly && nReputation >= 65)                    ||
-            (nNeutral  && nReputation > 35 && nReputation < 65) ||
-            (nHostile  && nReputation <= 35))
+            ((nFriendly && nReputation >= 65)                    ||
+             (nNeutral  && nReputation > 35 && nReputation < 65) ||
+             (nHostile  && nReputation <= 35)))
         {
             fDistance = VectorMagnitude(vPosition - GetPosition(oObject));
 
@@ -803,9 +803,9 @@ int gsCBGetCreatureCountAtLocation(location lLocation,
         nReputation = GetReputation(OBJECT_SELF, oObject);
 
         if (! GetIsDead(oObject) &&
-            (nFriendly && nReputation >= 65)                    ||
-            (nNeutral  && nReputation > 35 && nReputation < 65) ||
-            (nHostile  && nReputation <= 35))
+            ((nFriendly && nReputation >= 65)                    ||
+             (nNeutral  && nReputation > 35 && nReputation < 65) ||
+             (nHostile  && nReputation <= 35)))
         {
             fDistance = VectorMagnitude(vPosition - GetPosition(oObject));
 
@@ -2003,8 +2003,9 @@ void gsCBTalentAttack(object oTarget)
     {
         object oWeapon = GetItemInSlot(INVENTORY_SLOT_RIGHTHAND);
 
-        if (! (GetIsObjectValid(oWeapon) ||
-               GetWeaponRanged(oWeapon)))
+        // no weapon or a ranged one at close range: go melee
+        if (! GetIsObjectValid(oWeapon) ||
+            GetWeaponRanged(oWeapon))
         {
             EquipMelee();
 
@@ -2022,8 +2023,9 @@ void _gsCBTalentAttack(object oTarget, int nDistance)
     {
         object oWeapon = GetItemInSlot(INVENTORY_SLOT_RIGHTHAND);
 
-        if (! (GetIsObjectValid(oWeapon) ||
-               GetWeaponRanged(oWeapon)))
+        // meant to shoot but no ranged weapon in hand: fight in melee instead
+        if (! GetIsObjectValid(oWeapon) ||
+            ! GetWeaponRanged(oWeapon))
         {
             EquipMelee();
 

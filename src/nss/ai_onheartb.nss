@@ -63,12 +63,14 @@ void main()
     }
 
     object oPC = GetFirstPC();
+    object oMyArea = GetArea(OBJECT_SELF);
 
     int bEnemyPCSeen = FALSE;
 
+    // A PC in another area can't be seen or heard, so skip it before the costlier checks
     while (GetIsObjectValid(oPC))
     {
-        if (GetIsEnemy(oPC) && (GetObjectSeen(oPC) || GetObjectHeard(oPC)))
+        if (GetArea(oPC) == oMyArea && GetIsEnemy(oPC) && (GetObjectSeen(oPC) || GetObjectHeard(oPC)))
         {
             bEnemyPCSeen = TRUE;
             break;

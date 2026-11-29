@@ -25,14 +25,15 @@ void main()
     if  (d2() == 1 && GetLocalInt(OBJECT_SELF, "melee_attacked") == 0 && GetDistanceToObject(oAttacker) < 3.0 && GetWeaponRanged(oWeapon))
     {
         SetLocalInt(OBJECT_SELF, "melee_attacked", 1);
+        // Clear the flag after a round so the creature can go back to its bow
+        // (this used to sit after the return and never ran).
+        DelayCommand(7.0, DeleteLocalInt(OBJECT_SELF, "melee_attacked"));
         //SendMessageToPC(oAttacker, GetName(oAttacker)+" attempting to go melee");
         EquipMelee();
 
         ActionDoCommand(_gsCBTalentAttack(oAttacker, FALSE));
         gsCBDetermineCombatRound(oAttacker);
         return;
-
-        DelayCommand(7.0, DeleteLocalInt(OBJECT_SELF, "melee_attacked"));
     }
 
     // just an issue for attackers (we dont need to worry abou spellcasters), don't do anything below so we keep the same attack target

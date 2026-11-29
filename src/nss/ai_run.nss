@@ -30,10 +30,9 @@ void main()
         return;
     }
 
-    if (GetStealthMode(OBJECT_SELF)) return;
-
-    //end of combat
-    else if (GetLocalInt(OBJECT_SELF, "GS_AI_COMBAT"))
+    //end of combat (before the stealth return: hiders go back into stealth after a
+    //fight and used to keep their old attack target, ignoring new enemies)
+    if (GetLocalInt(OBJECT_SELF, "GS_AI_COMBAT"))
     {
         DeleteLocalInt(OBJECT_SELF, "GS_AI_COMBAT");
 
@@ -42,10 +41,12 @@ void main()
         gsC2ClearDamage();
     }
 
+    if (GetStealthMode(OBJECT_SELF)) return;
+
     if (nMatrix & GS_AI_ACTION_TYPE_HEAL &&
-        gsCBTalentCureCondition() ||
-        gsCBTalentHealSelf() ||
-        gsCBTalentHealOthers())
+        (gsCBTalentCureCondition() ||
+         gsCBTalentHealSelf() ||
+         gsCBTalentHealOthers()))
     {
         //       SetAILevel(OBJECT_SELF, AI_LEVEL_LOW);
         return;
