@@ -1,5 +1,6 @@
 // Test: on_mod_heartb.nss bugs A (faction constant always true) and B (store guard)
 #include "nwnx_creature"
+#include "inc_faction_id"
 
 void main()
 {
@@ -15,9 +16,7 @@ void main()
         {
             int nFaction   = NWNX_Creature_GetFaction(oCreature);
             int bOldResult = TRUE; // STANDARD_FACTION_DEFENDER constant is always nonzero
-            int bNewResult = (nFaction == STANDARD_FACTION_COMMONER ||
-                              nFaction == STANDARD_FACTION_DEFENDER  ||
-                              nFaction == STANDARD_FACTION_MERCHANT);
+            int bNewResult = GetIsNWNXFactionIdPeaceful(nFaction);
             SendMessageToPC(oPC, GetName(oCreature)
                 + " faction=" + IntToString(nFaction)
                 + " old=TRUE new=" + IntToString(bNewResult));

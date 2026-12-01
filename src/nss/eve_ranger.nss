@@ -24,7 +24,7 @@ void main()
     else
     {
         SetLocalInt(oEventCreature, "no_credit", 1);
-        NWNX_Object_SetDialogResref(OBJECT_SELF, "ranger");
+        NWNX_Object_SetDialogResref(oEventCreature, "ranger");
     }
 
     SendDebugMessage("event creature created: "+GetName(oEventCreature), TRUE);

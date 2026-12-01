@@ -10,6 +10,7 @@
 #include "nwnx_player"
 #include "inc_horse"
 #include "inc_restxp"
+#include "inc_faction_id"
 
 int GetIsDeadOrPetrified(object oCreature)
 {
@@ -167,7 +168,7 @@ void DoRevive(object oDead)
                     {
                         nFaction = NWNX_Creature_GetFaction(oCreature);
 
-                        if (nFaction == STANDARD_FACTION_COMMONER || nFaction == STANDARD_FACTION_DEFENDER || nFaction == STANDARD_FACTION_MERCHANT)
+                        if (GetIsNWNXFactionIdPeaceful(nFaction))
                         {
                             bFriend = TRUE;
                             oLastFriend = oCreature;

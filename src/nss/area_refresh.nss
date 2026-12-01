@@ -4,6 +4,7 @@
 #include "nwnx_object"
 #include "inc_sqlite_time"
 #include "inc_area"
+#include "inc_faction_id"
 
 const int CHANCE_OF_RARE_SPAWN = 15;
 
@@ -272,7 +273,7 @@ void main()
 
                 // Add to quest npc list if required
                 int nFaction = NWNX_Creature_GetFaction(oCreature);
-                if (GetPlotFlag(oCreature) || GetImmortal(oCreature) || GetLocalInt(oCreature, "immortal") == 1 || nFaction == STANDARD_FACTION_COMMONER || nFaction == STANDARD_FACTION_DEFENDER || nFaction == STANDARD_FACTION_MERCHANT)
+                if (GetPlotFlag(oCreature) || GetImmortal(oCreature) || GetLocalInt(oCreature, "immortal") == 1 || GetIsNWNXFactionIdPeaceful(nFaction))
                 {
                     string sQuest = GetLocalString(oCreature, "quest1");
                     if (sQuest != "")

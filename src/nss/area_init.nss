@@ -6,6 +6,7 @@
 #include "nwnx_creature"
 #include "nw_inc_gff"
 #include "inc_loot"
+#include "inc_faction_id"
 
 void MakeBook(object oObject)
 {
@@ -324,7 +325,7 @@ void main()
                    {
                        // Don't mess with enemies
                        int nFaction = NWNX_Creature_GetFaction(oObject);
-                       if (GetPlotFlag(oObject) || GetImmortal(oObject) || nFaction == STANDARD_FACTION_COMMONER || nFaction == STANDARD_FACTION_DEFENDER || nFaction == STANDARD_FACTION_MERCHANT)
+                       if (GetPlotFlag(oObject) || GetImmortal(oObject) || GetIsNWNXFactionIdPeaceful(nFaction))
                        {
                            SetLocalString(oArea, "quest_npcs", AddListItem(GetLocalString(oArea, "quest_npcs"), ObjectToString(oObject), TRUE));
                        }

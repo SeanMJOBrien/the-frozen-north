@@ -2,12 +2,13 @@
 #include "inc_adv_assassin"
 #include "inc_ai_combat"
 #include "nwnx_creature"
+#include "inc_faction_id"
 
 // Adventure party leader perception - assassin group
 
 void main()
 {
-    if (GetIsInCombat(OBJECT_SELF) || IsInConversation(OBJECT_SELF) || NWNX_Creature_GetFaction(OBJECT_SELF) == STANDARD_FACTION_HOSTILE)
+    if (GetIsInCombat(OBJECT_SELF) || IsInConversation(OBJECT_SELF) || NWNX_Creature_GetFaction(OBJECT_SELF) == NWNX_FACTION_ID_HOSTILE)
     {
         return;
     }

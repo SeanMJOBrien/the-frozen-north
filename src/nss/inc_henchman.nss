@@ -4,6 +4,7 @@
 #include "nwnx_creature"
 #include "x0_i0_match"
 #include "x2_inc_itemprop"
+#include "inc_faction_id"
 
 // max number of heartbeats before the henchman respawns/resets
 const int MAX_NO_MASTER_COUNT = 50;
@@ -445,7 +446,7 @@ void TFNRespawnHenchman(string sResRef)
         SendDebugMessage("Respawning henchman: " + sResRef, TRUE);
         object oHench = CreateObject(OBJECT_TYPE_CREATURE, sResRef, GetLocation(GetObjectByTag(sResRef + "_spawn_point")));
         ClearMaster(oHench, 0);
-        NWNX_Creature_SetFaction(oHench, STANDARD_FACTION_MERCHANT);
+        NWNX_Creature_SetFaction(oHench, NWNX_FACTION_ID_MERCHANT);
     }
 }
 
