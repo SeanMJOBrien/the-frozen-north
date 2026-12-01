@@ -1,9 +1,16 @@
-# Changes Pending Since Last Commit — Summary & Test Plan
+# July 2026 Bug Fixes — Original Summary & Test Plan
 
-**Last commit:** `9e66db1b`, 2025-10-06 (~10 months ago). Nothing has been
-committed since — everything below is **uncommitted working-tree state**,
-verified against `git diff`/`git status` on 2026-07-21. There is no other
-history to draw from; this file *is* "the last 3 months" (and then some).
+**Historical document.** Written on 2026-07-21, while this work was still
+uncommitted on top of `9e66db1b`. It was committed soon after: the Bug Tester
+NPC and test scripts as `34846c33` (2026-07-23) and the gameplay fixes as
+`dd52c0db` (2026-07-24). Read the sections below with that in mind:
+
+- §0 and §3.2 describe the servers and deployment state of 2026-07-21, which
+  no longer apply.
+- The file-by-file bug/fix table in §2 still matches what was committed, and
+  `TEST_PLAN.md` relies on it.
+- The open "Bandit Outlaw" question (§0, §3.5) is tracked in `todo.md`.
+- Per-fix status (which fixes have gone upstream) is in `BUG_TRACKER.md`.
 
 ---
 

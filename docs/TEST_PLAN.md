@@ -11,8 +11,8 @@ Grouping method: `34846c33` (dev Bug Tester NPC + verification scripts) and
 combined lifecycle — the tester infrastructure and the fixes it checks are
 tested together per-fix rather than as two separate passes. `8d0e7717`
 ("Add 'How are you trained?' dialogue line") and `952fcd50` ("Revert" the
-same) are a net no-op — diffing the tree before and after the pair shows
-zero net change — and are flagged as needing no test. This produced **9
+same) are flagged as needing no test: the revert removed the 12 dialog lines,
+leaving 10 unused lines behind (see Non-behavioral changes). This produced **9
 test cases** across **6 feature areas**, covering all 20 gameplay fixes
 from `dd52c0db` (14 wired into the Bug Tester dialog, 6 manual/compile-only)
 plus the tester infrastructure itself.
@@ -109,8 +109,12 @@ Steps:
 2. Trigger the path that calls `DestroyObject()` on a store object in a
    state where the store may already be invalid; confirm no error/crash
    now that it's guarded with `GetIsObjectValid()`.
-Expected: only genuinely-defender-faction creatures get revive treatment;
-no invalid-object destroy errors in the log.
+Expected: only commoner, merchant and defender creatures (NWNX faction IDs
+2, 3 and 4) get revive treatment; no invalid-object destroy errors in the log.
+Note (2026-11-30): the `dd52c0db` version of this check compared NWNX faction
+IDs against the `STANDARD_FACTION_*` constants, which are one lower, so it
+matched hostile and missed defender creatures. Fixed with `inc_faction_id.nss`;
+retest.
 
 ### Area 3 — Item properties, polymorph, and equipment
 
@@ -254,6 +258,8 @@ waypoint fires its own trap at its own location.
 - `is_spectreclaw.nss`, `mer_ravyn.nss` (`dd52c0db`) — unused-variable
   cleanup only, no behavior change per the commit message.
 - `8d0e7717` + `952fcd50` (add then revert "How are you trained?" henchman
-  dialogue line) — net zero change; `git diff 8d0e7717~1 952fcd50` on the
-  touched files (`hen_chk_classes.nss`, `inc_ctoken.nss`, all 12
-  `hen_*.dlg.json`) is empty. No test needed.
+  dialogue line) — not quite net zero: the revert removed the 12
+  `hen_*.dlg.json` dialog lines, but `git diff 8d0e7717~1 952fcd50` still shows
+  `hen_chk_classes.nss` (+8) and a `CTOKEN_HENCHMAN_CLASSES` constant in
+  `inc_ctoken.nss` (+2). Nothing references them, so no test is needed, but
+  leave them out of upstream PRs.

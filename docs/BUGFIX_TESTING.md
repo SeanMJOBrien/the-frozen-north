@@ -1,7 +1,9 @@
 # Bug-Fix Testing Guide
 
-This document describes the bug fixes currently in the working tree (18 modified
-scripts) and how to verify them in-game using the **Bug Tester** dev NPC.
+This document describes the bug fixes committed in `dd52c0db` (2026-07-24), plus
+the death-effect loot-bag fix (§14, merged from `fix/death-effect-loot-bag`), and
+how to verify them in-game using the **Bug Tester** dev NPC. Which of them have
+gone upstream is tracked in `BUG_TRACKER.md`.
 
 ## The test NPC
 
@@ -76,12 +78,19 @@ on client-enter), and don't be polymorphed when you log in.*
   constant instead of the creature's faction, so **every** creature counted as
   a friendly commoner/defender/merchant for the revive logic. Restored the
   intended `nFaction == ...` comparison.
+  *Correction (2026-11-30):* that restored comparison was itself wrong.
+  `NWNX_Creature_GetFaction()` returns repute.fac IDs (Hostile 1, Commoner 2,
+  Merchant 3, Defender 4), not the `STANDARD_FACTION_*` constants (Hostile 0,
+  Commoner 1, Merchant 2, Defender 3), so it matched Hostile and missed
+  Defender. Now uses `GetIsNWNXFactionIdPeaceful()` from `inc_faction_id.nss`.
 - **B:** `DestroyObject(oStore)` was called even when the dead NPC had no
   merchant store (`oStore` invalid). Now guarded with `GetIsObjectValid()`.
 
 **Test (option 2):** scans creatures within 20 m and prints each one's faction
 with the old result (always TRUE) next to the new result, so you can see
-non-commoner factions now correctly excluded. Bug B is asserted directly
+non-commoner factions now correctly excluded. Expected: `new=1` for faction
+IDs 2, 3 and 4 (commoner, merchant, defender) and `new=0` for everything else,
+including hostile (1). Bug B is asserted directly
 (guard vs. `OBJECT_INVALID`). *Prerequisite: stand near a few NPCs of mixed
 factions (e.g. a town with guards and hostile spawns in range) for part A to
 show a contrast.*

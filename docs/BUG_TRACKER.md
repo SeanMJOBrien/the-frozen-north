@@ -9,16 +9,19 @@ these get split into individual upstream PRs.
 
 Each of these was already fixed on local `master`, bundled together in one commit. The
 plan is to re-land each as its own narrow PR against `The-Frozen-North/tfn-module`
-(branched from `9e66db1b`, upstream's current head) so they're reviewable independently.
+(remote `upstream`), each branched from `upstream/master`, so they're reviewable
+independently. Upstream's head on 2026-11-30: `de30ad3e` (merge of PR #881).
 
 1. **`inc_horse.nss`** — `RemoveMount()` had no "already mounted" guard; a henchman's
    per-heartbeat mount check re-ran it every ~6s whenever its master wasn't mounted,
    re-triggering a cloak-visibility workaround and making the cloak flicker.
-   **Status: ✅ PR [#877](https://github.com/The-Frozen-North/tfn-module/pull/877)**
+   **Status: ✅ merged upstream, PR [#877](https://github.com/The-Frozen-North/tfn-module/pull/877)**
 2. **`is_spectreclaw.nss`** — unused local `nSpellID`. No behavior change.
-   **Status: ✅ PR [#878](https://github.com/The-Frozen-North/tfn-module/pull/878)**
+   **Status: closed unmerged, PR [#878](https://github.com/The-Frozen-North/tfn-module/pull/878).**
+   Dropped: no behavior change, not worth reopening.
 3. **`mer_ravyn.nss`** — unused local `bNonUnique`. No behavior change.
-   **Status: ✅ PR [#879](https://github.com/The-Frozen-North/tfn-module/pull/879)**
+   **Status: closed unmerged, PR [#879](https://github.com/The-Frozen-North/tfn-module/pull/879).**
+   Dropped: no behavior change, not worth reopening.
 4. **`inc_xp.nss`** — `GetPartyXPValue()` re-declared a local `fMultiplier` that shadowed
    its own parameter, silently forcing every custom XP multiplier to 1.0.
    **Status: not yet opened**
@@ -59,6 +62,13 @@ plan is to re-land each as its own narrow PR against `The-Frozen-North/tfn-modul
 15. **`on_mod_heartb.nss`** — two bugs: `if (STANDARD_FACTION_DEFENDER)` is a bare enum
     constant (always truthy), so every creature was treated as friendly for revive
     logic; `DestroyObject()` called on a possibly-invalid store object.
+    **Correction (2026-11-30):** the `dd52c0db` fix compared `NWNX_Creature_GetFaction()`
+    against `STANDARD_FACTION_*`, which are one lower than NWNX (repute.fac) faction IDs,
+    so it matched hostile and missed defender creatures. Fixed on `master` with
+    `inc_faction_id.nss`; the same mismatch was fixed in `area_init.nss`,
+    `area_refresh.nss`, `percep_advp1.nss` and `inc_henchman.nss`. Upstream's version
+    is still `if (STANDARD_FACTION_DEFENDER)` (always true), so the upstream PR must use
+    the NWNX IDs.
     **Status: not yet opened**
 16. **`inc_adventurer.nss`** — `SelectAdventurerPath()`'s weighted-random walk had a
     wrong loop-exit condition, biasing which class path got picked.
@@ -108,7 +118,9 @@ Found while examining the "Dev Random Wizard" (`testrandomcreatu.utc`, tag
     entirely — level-by-level coverage 1–9 was verified structurally sound (see below)
     — but it can make an individual level's book thinner than intended on an unlucky
     weighting.
-    **Status: ✅ Partially fixed in working tree (uncommitted)** — see next section.
+    **Status: partially fixed**, committed as `5bdcb391` on branch
+    `fix/random-spellbook-dropped-slots` (not in `master`). Local branch `pr/random-spellbook-slots`
+    carries that commit alone on `upstream/master`, for an upstream PR.
     Fix applied only to the 10 call sites in the Wizard/Sorcerer (non-bard) arcane
     branch, since that's the path "Dev Random Wizard" (and any Wizard/Sorcerer) uses.
     **Follow-up still needed:** the same `nFallbackLevel` argument should be threaded
