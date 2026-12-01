@@ -5,8 +5,21 @@
 
 // This is an include for changing creatures' appearance and gender.
 
+// Neverwinter demographic weights (percent) for random spawns such as bandits
+// and adventurers. Half-orcs are not in the census figures; 2% by design choice.
+const int RACE_WEIGHT_HUMAN = 67;
+const int RACE_WEIGHT_HALFELF = 17;
+const int RACE_WEIGHT_DWARF = 9;
+const int RACE_WEIGHT_ELF = 2;
+const int RACE_WEIGHT_HALFLING = 2;
+const int RACE_WEIGHT_GNOME = 1;
+const int RACE_WEIGHT_HALFORC = 2;
+
 // Randomises a creature's racial type, according to the weight parameters.
 void RandomiseCreatureRacialType(object oCreature=OBJECT_SELF, int nDwarfWeight=1, int nElfWeight=1, int nGnomeWeight=1,  int nHalfElfWeight=1, int nHalfOrcWeight=1, int nHalflingWeight=1, int nHumanWeight=1);
+
+// Randomises a creature's racial type using the Neverwinter demographic weights.
+void RandomiseCreatureRacialTypeNeverwinter(object oCreature=OBJECT_SELF);
 
 // Randomises a creature's racial type, based on its class(es).
 void RandomiseCreatureRacialTypeBasedOnClass(object oCreature=OBJECT_SELF);
@@ -77,6 +90,11 @@ void RandomiseCreatureRacialType(object oCreature=OBJECT_SELF, int nDwarfWeight=
     SetRacialTypeAndAppearance(oCreature, RACIAL_TYPE_HUMAN);
 }
 
+void RandomiseCreatureRacialTypeNeverwinter(object oCreature=OBJECT_SELF)
+{
+    RandomiseCreatureRacialType(oCreature, RACE_WEIGHT_DWARF, RACE_WEIGHT_ELF, RACE_WEIGHT_GNOME, RACE_WEIGHT_HALFELF, RACE_WEIGHT_HALFORC, RACE_WEIGHT_HALFLING, RACE_WEIGHT_HUMAN);
+}
+
 void RandomiseCreatureRacialTypeBasedOnClass(object oCreature=OBJECT_SELF)
 {
     int nFight = GetLevelByClass(CLASS_TYPE_FIGHTER, oCreature);
@@ -122,7 +140,7 @@ int RandomiseCreatureGender(object oCreature=OBJECT_SELF)
     }
 }
 
-void RandomiseCreatureHead(object oCreature=OBJECT_SELF)
+int RandomiseCreatureHead(object oCreature=OBJECT_SELF)
 {
     int nRacialType = GetRacialType(oCreature);
     int nGender = GetGender(oCreature);
@@ -203,6 +221,7 @@ void RandomiseCreatureHead(object oCreature=OBJECT_SELF)
     {
         SetCreatureBodyPart(CREATURE_PART_HEAD, nHead, oCreature);
     }
+    return nHead;
 }
 
 void RandomiseCreatureSoundset_Average(object oCreature=OBJECT_SELF)
@@ -877,7 +896,22 @@ void RandomisePortrait(object oCreature=OBJECT_SELF)
 void RandomiseGenderAndAppearance(object oCreature=OBJECT_SELF)
 {
     RandomiseCreatureGender(oCreature);
-    RandomiseCreatureHead(oCreature);
+
+    // SetGender doesn't rebuild the model, so a race change made just before
+    // this (SetRacialTypeAndAppearance) leaves it built for the old gender;
+    // re-apply the dynamic appearance so the head is set on the final gender.
+    int nAppearance = GetAppearanceType(oCreature);
+    if (nAppearance <= RACIAL_TYPE_HUMAN)
+    {
+        SetCreatureAppearanceType(oCreature, nAppearance);
+    }
+
+    int nHead = RandomiseCreatureHead(oCreature);
+    // Set again shortly after in case the rebuild above lands late and resets it
+    if (nHead != -1)
+    {
+        DelayCommand(0.5, SetCreatureBodyPart(CREATURE_PART_HEAD, nHead, oCreature));
+    }
     RandomiseSkinColour(oCreature);
     RandomiseHairColour(oCreature);
     RandomisePortrait(oCreature);
