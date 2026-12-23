@@ -45,45 +45,36 @@ int GetIsDevServer()
     return 0;
 }
 
+// env.2da rows that hold the admins' public CD keys; each admin's player name is on the next row
+const int ENV_ADMIN_CDKEY_ROW = 0;
+const int ENV_SECONDARY_ADMIN_CDKEY_ROW = 4;
+
+// TRUE if sCDKey and sPlayerName match the admin whose CD key is on row nKeyRow of env.2da.
+// An empty row (**** in the file) never matches.
+int GetIsEnvAdmin(string sCDKey, string sPlayerName, int nKeyRow)
+{
+    string sAdminCDKey = Get2DAString("env", "Value", nKeyRow);
+    string sAdminName = Get2DAString("env", "Value", nKeyRow + 1);
+
+    if (sAdminCDKey == "" || sAdminName == "")
+        return FALSE;
+
+    return sCDKey == sAdminCDKey && sPlayerName == sAdminName;
+}
+
 int GetIsDeveloper(object oPC)
 {
     string sPCCDKey = GetPCPublicCDKey(oPC);
     string sPCName = GetPCPlayerName(oPC);
 
-    int nKeyLine;
-    int nNameLine;
+    // Each admin is checked on its own, so an empty first admin does not hide the second one
+    if (!GetIsEnvAdmin(sPCCDKey, sPCName, ENV_ADMIN_CDKEY_ROW)
+        && !GetIsEnvAdmin(sPCCDKey, sPCName, ENV_SECONDARY_ADMIN_CDKEY_ROW))
+        return FALSE;
 
-    // First iteration: lines 0 (key) and 1 (name)
-    // After: line 4 (key) and 5 (name)
-    int i;
-    for (i=1; i<=2; i++)
-    {
-        if (i == 1)
-        {
-            nKeyLine = 0;
-            nNameLine = 1;
-        }
-        else if (i == 2)
-        {
-            nKeyLine = 4;
-            nNameLine = 5;
-        }
-
-        string sAdminName = Get2DAString("env", "Value", nNameLine);
-        string sAdminCDKey = Get2DAString("env", "Value", nKeyLine);
-
-        if (sAdminCDKey == "" || sAdminName == "") return FALSE;
-
-        if (sPCName == sAdminName && sPCCDKey == sAdminCDKey)
-        {
-            SendMessageToPC(oPC, "Your Public CD Key --> " + sPCCDKey);
-            SendMessageToPC(oPC, "Your PC Player Name --> " + sPCName);
-            SendMessageToPC(oPC, "Your env.2da CD Key --> '" + sAdminCDKey + "'");
-            SendMessageToPC(oPC, "Your env.2da Name --> '" + sAdminName + "'");
-            return TRUE;
-        }
-    }
-    return FALSE;
+    SendMessageToPC(oPC, "Your Public CD Key --> " + sPCCDKey);
+    SendMessageToPC(oPC, "Your PC Player Name --> " + sPCName);
+    return TRUE;
 }
 
 void SendDiscordLogMessage(string sMessage)
